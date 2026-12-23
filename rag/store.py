@@ -48,7 +48,9 @@ class Store:
     def add_file(self, name: str, data: bytes) -> int:
         """Ingest one file, replacing any earlier version with the same name."""
         chunks = ingest(name, data)
-        vectors = [v.tolist() for v in embedder().passage_embed([c.text for c in chunks])]
+        # Small batches keep peak memory low (the free host has about 1 GB).
+        vectors = [v.tolist() for v in embedder().passage_embed(
+            [c.text for c in chunks], batch_size=config.EMBED_BATCH)]
         with self._lock:
             self.collection.delete(where={"source": chunks[0].source})
             self.collection.upsert(

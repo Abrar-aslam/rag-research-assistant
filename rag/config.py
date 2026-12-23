@@ -22,6 +22,7 @@ CANDIDATES = int(os.getenv("CANDIDATES", 15))  # per retriever, before fusion
 RRF_K = 60
 DUPLICATE_JACCARD = 0.85
 # Refuse before calling the LLM when the best reranker probability is below this.
+EMBED_BATCH = int(os.getenv("EMBED_BATCH", 8))
 MIN_RELEVANCE = float(os.getenv("MIN_RELEVANCE", 0.02))
 
 # Generation
