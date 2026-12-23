@@ -15,7 +15,14 @@ st.set_page_config(page_title="Evidence-Grounded Research Assistant", layout="wi
 
 @st.cache_resource
 def get_store() -> Store:
-    return Store()
+    store = Store()
+    if not store.sources():  # fresh deploy: build the knowledge base once
+        from scripts import download_corpus  # noqa: PLC0415
+        with st.spinner("First start: downloading and indexing the knowledge base (a few minutes)..."):
+            download_corpus.download()
+            download_corpus.index()
+        store = Store()
+    return store
 
 
 def plain(text: str) -> str:
