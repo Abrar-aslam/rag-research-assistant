@@ -6,6 +6,7 @@ Read this before opening source files. Then open only the files your task touche
 
 A local RAG app over AI research papers, built for a technical assessment. It answers only with claims
 backed by verified quotes, otherwise returns "Insufficient evidence". Streamlit UI, Ollama by default.
+Live demo: https://abrar-rag-research-assistant.streamlit.app/ (Groq backend). Repo: github.com/Abrar-aslam/rag-research-assistant
 
 ## Commands
 
@@ -68,12 +69,21 @@ The assessment rejects the submission if any of the first four fail.
 - `data/samples/` are fictional fixtures. Their conflicts and injections are deliberate.
 - Ollama is called with `think: false`. Answers take 30-60 s locally.
 
+## Deployment (Streamlit Community Cloud)
+
+- Secrets (host panel only, never in files): `LLM_BACKEND = "groq"`, `GROQ_API_KEY`.
+- First start builds the index itself (`get_store()` in `app.py`), a few minutes.
+- Every push to `main` restarts the app. Do not push while it is indexing.
+- Free host has ~1 GB RAM: keep `EMBED_BATCH=8`. Reproduce limits with `docker run --memory=1g`.
+- Do not set `server.address` in `.streamlit/config.toml` (breaks the host health check).
+- Hugging Face Docker Spaces are paid. `Dockerfile` and `deploy/` work for other hosts, unused here.
+- Groq retires models: if answers fail with 404, set `GROQ_MODEL`. Errors now show Groq's reason.
+
 ## Current state
 
 - Latest eval: hit rate 1.0, citation correctness 1.0, groundedness 0.984, refusal accuracy 0.935,
   answer accuracy 0.889, mean latency 53 s.
 - Two false refusals: q26 (retrieval miss) and q29 (model refused despite the right passage).
 - Reranking did not beat hybrid-only on the passage-level comparison.
-- Groq backend works (default `openai/gpt-oss-20b`; the earlier llama-3.1-8b-instant was retired). Checked on one question, not in the eval.
-- Hosted demo: Streamlit Community Cloud with `LLM_BACKEND=groq` in Secrets. Indexing fits ~1 GB only because `EMBED_BATCH=8`.
+- Groq backend works (default `openai/gpt-oss-20b`). Checked on one question, not in the eval.
 - If you change behaviour, update `README.md` (it quotes the metrics) and this file.

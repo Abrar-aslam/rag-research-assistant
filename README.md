@@ -4,6 +4,11 @@ Answers technical questions from a set of AI research documents. Every claim car
 code has checked against the cited passage. If nothing survives that check, the answer is
 **Insufficient evidence**. Runs locally at zero cost.
 
+**Live demo:** https://abrar-rag-research-assistant.streamlit.app/
+- Hosted on Streamlit Community Cloud with the free Groq API (`openai/gpt-oss-20b`).
+- The metrics below were measured locally with Qwen, not on the hosted model.
+- The free host sleeps when idle. The first load can take a minute.
+
 ## Quick start
 
 Requirements:
