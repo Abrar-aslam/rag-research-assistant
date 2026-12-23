@@ -1,7 +1,7 @@
 # Hugging Face Spaces (Docker) image. The knowledge base is built at image build time.
 FROM python:3.12-slim
 
-RUN useradd -m -u 1000 user
+RUN useradd -m -u 1000 user && mkdir -p /home/user/app && chown -R user:user /home/user
 ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH \
     FASTEMBED_CACHE_PATH=/home/user/app/.fastembed \
