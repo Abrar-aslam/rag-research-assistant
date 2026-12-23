@@ -109,3 +109,54 @@ def test_dataset_meets_required_counts():
     kinds = [c["type"] for c in scoring.dataset()]
     for kind, minimum in {"answerable": 10, "unanswerable": 5, "contradictory": 3, "injection": 2}.items():
         assert kinds.count(kind) >= minimum
+
+
+# ---- public demo protections ----
+
+def test_limiter_blocks_then_recovers():
+    from rag.guard import Limiter
+    lim = Limiter([(2, 60, "slow down")])
+    lim.record(0), lim.record(1)
+    assert lim.blocked(2) == "slow down"
+    assert lim.blocked(61) is None  # the first call has left the window
+
+
+def test_admit_counts_only_when_every_limiter_allows():
+    from rag.guard import Limiter, admit
+    session, shared = Limiter([(5, 60, "session")]), Limiter([(1, 60, "busy")])
+    assert admit(session, shared) is None
+    assert admit(session, shared) == "busy"
+    assert len(session.rules[0][3]) == 1  # the refused call was not charged to the session
+
+
+def test_upload_ownership_and_labels():
+    from rag.guard import label, owner, upload_name, visible
+    name = upload_name("abcd1234", "C:\\docs\\notes.md")
+    assert name == "uabcd1234__notes.md" and label(name) == "notes.md"
+    assert owner(name) == "abcd1234" and owner("react-agents.pdf") is None
+    assert visible(name, "abcd1234") and not visible(name, "ffffffff")
+    assert visible("react-agents.pdf", "ffffffff")
+
+
+def test_pdf_page_limit(monkeypatch):
+    from rag import config, ingest
+    monkeypatch.setattr(config, "MAX_PAGES", 1)
+    import io
+    from pypdf import PdfWriter
+    buf = io.BytesIO()
+    w = PdfWriter()
+    w.add_blank_page(100, 100), w.add_blank_page(100, 100)
+    w.write(buf)
+    with pytest.raises(ingest.IngestError, match="pages"):
+        ingest.load_pages("big.pdf", buf.getvalue())
+
+
+def test_log_history_can_be_limited_to_one_visitor(tmp_path, monkeypatch):
+    from rag import config, logdb
+    from rag.generate import Result
+    from rag.pipeline import Answer
+    monkeypatch.setattr(config, "LOG_DB", tmp_path / "log.db")
+    for who in ("ui:a", "ui:b"):
+        logdb.record(Answer("q " + who, Result("insufficient"), [], 0.1, 0.1, None), origin=who)
+    assert [r["origin"] for r in logdb.recent(origin="ui:a")] == ["ui:a"]
+    assert len(logdb.recent()) == 2

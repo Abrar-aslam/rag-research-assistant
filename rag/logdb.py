@@ -28,7 +28,11 @@ def record(answer: Answer, origin: str = "ui") -> None:
              round(answer.total_s, 2), ", ".join(c.chunk_id for c in answer.result.claims)))
 
 
-def recent(limit: int = 200) -> list[dict]:
+def recent(limit: int = 200, origin: str | None = None) -> list[dict]:
+    """Newest first. Pass `origin` to see only one visitor's queries."""
+    sql, args = "SELECT * FROM queries", []
+    if origin is not None:
+        sql, args = sql + " WHERE origin = ?", [origin]
     with closing(_connect()) as db:
         db.row_factory = sqlite3.Row
-        return [dict(r) for r in db.execute("SELECT * FROM queries ORDER BY id DESC LIMIT ?", (limit,))]
+        return [dict(r) for r in db.execute(sql + " ORDER BY id DESC LIMIT ?", (*args, limit))]

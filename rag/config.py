@@ -31,8 +31,18 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+# Public demo mode: on by default when the hosted Groq backend is used. Set PUBLIC_DEMO=0 to turn it off.
+PUBLIC_DEMO = os.getenv("PUBLIC_DEMO", "1" if LLM_BACKEND == "groq" else "0") == "1"
+SESSION_QUESTIONS_PER_HOUR = int(os.getenv("SESSION_QUESTIONS_PER_HOUR", 20))
+GLOBAL_QUESTIONS_PER_MINUTE = int(os.getenv("GLOBAL_QUESTIONS_PER_MINUTE", 10))
+GLOBAL_QUESTIONS_PER_DAY = int(os.getenv("GLOBAL_QUESTIONS_PER_DAY", 400))
+MAX_UPLOADS_PER_SESSION = int(os.getenv("MAX_UPLOADS_PER_SESSION", 3))
+MAX_UPLOAD_SOURCES = int(os.getenv("MAX_UPLOAD_SOURCES", 20))  # across all visitors; oldest is dropped
+MAX_TOP_K = 6 if PUBLIC_DEMO else 10
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", 1200))
 LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", 180))
 
 # Input limits
 MAX_QUERY_CHARS = int(os.getenv("MAX_QUERY_CHARS", 1500))
-MAX_FILE_MB = int(os.getenv("MAX_FILE_MB", 25))
+MAX_FILE_MB = float(os.getenv("MAX_FILE_MB", 5 if PUBLIC_DEMO else 25))
+MAX_PAGES = int(os.getenv("MAX_PAGES", 150))

@@ -17,7 +17,8 @@ def complete(system: str, user: str, schema: dict, backend: str | None = None) -
             if not config.GROQ_API_KEY:
                 raise LLMError("GROQ_API_KEY is not set.")
             payload = {"model": config.GROQ_MODEL, "messages": messages, "temperature": 0,
-                       "response_format": {"type": "json_object"}}
+                       "response_format": {"type": "json_object"},
+                       "max_completion_tokens": config.GROQ_MAX_TOKENS}
             if "gpt-oss" in config.GROQ_MODEL:
                 payload["reasoning_effort"] = "low"  # reasoning models are slower and costlier otherwise
             res = requests.post(

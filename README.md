@@ -35,6 +35,22 @@ LLM_BACKEND=groq GROQ_API_KEY=your_key ./run.sh
 The Groq path (default model `openai/gpt-oss-20b`) was checked on a hosted demo but was not part of the
 evaluation below, which used the local Qwen model. If Groq retires the model, set `GROQ_MODEL`.
 
+## Public demo mode
+
+The hosted demo turns on extra protections automatically (whenever `LLM_BACKEND=groq`). Local runs are
+unchanged. Set `PUBLIC_DEMO=0` or `1` to override.
+
+- **Rate limits:** 20 questions per visitor per hour, 10 per minute and 400 per day for the whole app.
+  These protect the free Groq quota. All are env-configurable.
+- **Capped cost:** top-k is at most 6, the model reply is capped at 1200 tokens, queries at 1500 characters.
+- **Read-only shared corpus:** visitors cannot delete the indexed papers.
+- **Private uploads:** an upload is visible and searchable only in the visitor's own session. Limits:
+  3 files, 5 MB, 150 pages each. Uploads are deleted when the app restarts.
+- **Own history only:** the Evaluation Log shows a visitor's own questions, not other people's.
+- **No backend switch:** visitors cannot change the LLM backend.
+- **Key safety:** the API key lives in the host's Secrets, is never put in a prompt, and the model has no
+  tools, so a prompt injection has nothing to leak or call.
+
 ## Using the UI
 
 | Tab | What it does |

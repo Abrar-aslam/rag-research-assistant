@@ -36,6 +36,7 @@ Live demo: https://abrar-rag-research-assistant.streamlit.app/ (Groq backend). R
 | `rag/generate.py` | Prompt, JSON schema, verification | `SYSTEM_PROMPT`, `SCHEMA`, `Claim`, `Result`, `verify` |
 | `rag/pipeline.py` | One query end to end | `ask(...) -> Answer(question, result, hits, retrieval_s, total_s, warning)` |
 | `rag/scoring.py` | Deterministic metrics | `score(case, answer)`, `summarise(rows)` |
+| `rag/guard.py` | Public-demo rate limits, upload ownership (`u<id>__name`) | `Limiter`, `admit`, `owner`, `label`, `visible` |
 | `rag/logdb.py` | SQLite query log | `record(answer, origin)`, `recent()` |
 | `app.py` | Tabs: Ask, Documents, Evaluation Log, Injection Demo | `show_answer`, `plain` |
 | `eval/dataset.json` | 31 cases: `id, type, question, expect, sources, keywords` | `keywords`: all groups must match, any word within a group |
@@ -77,6 +78,8 @@ The assessment rejects the submission if any of the first four fail.
 - Free host has ~1 GB RAM: keep `EMBED_BATCH=8`. Reproduce limits with `docker run --memory=1g`.
 - Do not set `server.address` in `.streamlit/config.toml` (breaks the host health check).
 - Hugging Face Docker Spaces are paid. `Dockerfile` and `deploy/` work for other hosts, unused here.
+- `PUBLIC_DEMO` is on by default when `LLM_BACKEND=groq`: rate limits, read-only base docs, per-visitor
+  uploads (deleted on restart), per-visitor history, no backend switch. Local runs are unaffected.
 - Groq retires models: if answers fail with 404, set `GROQ_MODEL`. Errors now show Groq's reason.
 
 ## Current state

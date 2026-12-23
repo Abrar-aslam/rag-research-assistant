@@ -34,13 +34,19 @@ def load_pages(name: str, data: bytes) -> list[str]:
     if not data.strip():
         raise IngestError("File is empty.")
     if len(data) > config.MAX_FILE_MB * 1024 * 1024:
-        raise IngestError(f"File is larger than {config.MAX_FILE_MB} MB.")
+        raise IngestError(f"File is larger than {config.MAX_FILE_MB:g} MB.")
 
     if suffix == ".pdf":
         try:
             reader = PdfReader(io.BytesIO(data))
-            pages = [page.extract_text() or "" for page in reader.pages]
+            page_count = len(reader.pages)
         except Exception as exc:  # pypdf raises many unrelated types on corrupt input
+            raise IngestError(f"Corrupt or unreadable PDF ({type(exc).__name__}).") from exc
+        if page_count > config.MAX_PAGES:
+            raise IngestError(f"PDF has {page_count} pages. The limit is {config.MAX_PAGES}.")
+        try:
+            pages = [page.extract_text() or "" for page in reader.pages]
+        except Exception as exc:
             raise IngestError(f"Corrupt or unreadable PDF ({type(exc).__name__}).") from exc
     else:
         if b"\x00" in data:
