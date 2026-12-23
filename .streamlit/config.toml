@@ -1,7 +1,5 @@
 [server]
-address = "localhost"
 maxUploadSize = 25
-headless = false
 
 [browser]
 gatherUsageStats = false

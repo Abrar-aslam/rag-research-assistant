@@ -34,4 +34,4 @@ else
 fi
 
 .venv/bin/python scripts/download_corpus.py
-exec .venv/bin/python -m streamlit run app.py
+exec .venv/bin/python -m streamlit run app.py --server.address localhost
