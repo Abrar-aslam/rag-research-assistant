@@ -16,6 +16,8 @@ Requirements:
 ./run.sh
 ```
 
+For macOS or Linux. On Windows, run it inside WSL.
+
 This starts Ollama if needed, pulls `qwen3.5:4b`, installs dependencies, downloads the papers, builds
 the index and opens the UI at http://localhost:8501.
 
@@ -40,6 +42,10 @@ been retired, set `GROQ_MODEL`.
 The sidebar sets top-k, hybrid search, reranking, a document filter and the LLM backend.
 
 ## Architecture
+
+![Architecture diagram](docs/architecture.png)
+
+The same flow in Mermaid:
 
 ```mermaid
 flowchart TD
