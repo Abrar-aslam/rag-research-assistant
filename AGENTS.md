@@ -74,5 +74,6 @@ The assessment rejects the submission if any of the first four fail.
   answer accuracy 0.889, mean latency 53 s.
 - Two false refusals: q26 (retrieval miss) and q29 (model refused despite the right passage).
 - Reranking did not beat hybrid-only on the passage-level comparison.
-- The Groq backend is untested.
+- Groq backend works (default `openai/gpt-oss-20b`; the earlier llama-3.1-8b-instant was retired). Checked on one question, not in the eval.
+- Hosted demo: Streamlit Community Cloud with `LLM_BACKEND=groq` in Secrets. Indexing fits ~1 GB only because `EMBED_BATCH=8`.
 - If you change behaviour, update `README.md` (it quotes the metrics) and this file.

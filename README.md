@@ -27,8 +27,8 @@ To use Groq's free tier instead of a local model:
 LLM_BACKEND=groq GROQ_API_KEY=your_key ./run.sh
 ```
 
-The Groq path is implemented but was not part of the evaluation below. If the default model name has
-been retired, set `GROQ_MODEL`.
+The Groq path (default model `openai/gpt-oss-20b`) was checked on a hosted demo but was not part of the
+evaluation below, which used the local Qwen model. If Groq retires the model, set `GROQ_MODEL`.
 
 ## Using the UI
 
